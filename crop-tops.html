@@ -339,42 +339,6 @@
       </script>
     </footer>
 
-    <!-- Modal para datos del cliente (alineado con crop-tops-app.js) -->
-    <div id="customer-name-modal" class="modal" aria-hidden="true">
-      <div class="modal-content-professional">
-        <button class="modal-close" id="customer-name-close">×</button>
-        <div class="customer-name-modal-body">
-          <h3 class="customer-modal-title">Datos del cliente</h3>
-          <p class="customer-name-prompt">
-            Para preparar tu pedido y coordinar la entrega, indícanos tu nombre
-            y ciudad.
-          </p>
-          <input
-            id="customer-name-input"
-            class="customer-name-input"
-            type="text"
-            placeholder="Nombre y apellido"
-            autocomplete="name"
-          />
-          <input
-            id="customer-city-input"
-            class="customer-name-input"
-            type="text"
-            placeholder="Ciudad / Sector"
-            autocomplete="address-level2"
-          />
-          <div class="customer-modal-buttons">
-            <button id="customer-cancel" class="customer-modal-btn-cancel">
-              Cancelar
-            </button>
-            <button id="customer-confirm" class="customer-modal-btn-confirm">
-              Continuar
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- MODAL DE ALERTA CENTRADO (unificado) -->
     <div id="alert-modal" class="alert-modal">
       <div class="alert-content">
@@ -502,35 +466,6 @@
         </div>
       </div>
     </div>
-
-    <!-- CARRITO SIDEBAR -->
-    <div id="cart-sidebar" class="cart-sidebar">
-      <div class="cart-header">
-        <h2>Tu carrito</h2>
-        <button class="cart-close" id="cart-close">×</button>
-      </div>
-      <div id="cart-items" class="cart-items">
-        <div class="cart-empty">Tu carrito está vacío</div>
-      </div>
-      <div class="cart-footer">
-        <div id="cart-savings" class="cart-savings"></div>
-        <div class="cart-total">
-          <span>Total:</span>
-          <span id="cart-total">RD$0</span>
-        </div>
-        <textarea
-          id="cart-note"
-          class="cart-note"
-          placeholder="Notas adicionales para tu pedido..."
-        ></textarea>
-        <button id="checkout-btn" class="btn-primary" disabled>
-          💬 Enviar pedido por WhatsApp
-        </button>
-      </div>
-    </div>
-
-    <!-- OVERLAY PARA CARRITO -->
-    <div id="cart-overlay" class="cart-overlay"></div>
 
     <!-- Script común -->
     <script src="app.js"></script>

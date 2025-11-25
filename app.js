@@ -1377,13 +1377,20 @@ function getColorNameFromHex(hex) {
 function calculatePrice(qty, basePrice, size = null, category = null) {
   if (!basePrice) return 0;
 
-  const retail = Number(basePrice.retail || 0);
-  const wholesale = Number(
-    basePrice.wholesale !== undefined ? basePrice.wholesale : retail
-  );
-  const dozen = Number(
-    basePrice.dozen !== undefined ? basePrice.dozen : retail
-  );
+  // Si basePrice es un número, usarlo directamente como precio retail
+  let retail, wholesale, dozen;
+
+  if (typeof basePrice === "number") {
+    retail = basePrice;
+    wholesale = basePrice;
+    dozen = basePrice;
+  } else {
+    retail = Number(basePrice.retail || 0);
+    wholesale = Number(
+      basePrice.wholesale !== undefined ? basePrice.wholesale : retail
+    );
+    dozen = Number(basePrice.dozen !== undefined ? basePrice.dozen : retail);
+  }
 
   let price;
   // Regla especial: para la categoría 'body' las rebajas se aplican por docena
@@ -1999,6 +2006,7 @@ function ensureSharedUI() {
 
   // Modal ligero para capturar datos del cliente (nombre y ciudad)
   if (!document.getElementById("customer-name-modal")) {
+    console.log("Creando customer-name-modal...");
     const nameModal = `
       <div id="customer-name-modal" class="modal" aria-hidden="true">
         <div class="modal-content-professional">
@@ -2016,6 +2024,9 @@ function ensureSharedUI() {
         </div>
       </div>`;
     document.body.insertAdjacentHTML("beforeend", nameModal);
+    console.log("customer-name-modal creado exitosamente");
+  } else {
+    console.log("customer-name-modal ya existe");
   }
 }
 
@@ -2187,9 +2198,18 @@ function toggleCart() {
   if (!sidebar) return;
   const opening = !sidebar.classList.contains("active");
   sidebar.classList.toggle("active");
+
   // overlay
   const overlay = document.getElementById("cart-overlay");
   if (overlay) overlay.classList.toggle("active", opening);
+
+  // Bloquear/desbloquear scroll del body
+  if (opening) {
+    document.body.style.overflow = "hidden";
+  } else {
+    document.body.style.overflow = "";
+  }
+
   // timestamp guard to ignore immediate click that opened the cart
   if (opening) {
     sidebar.dataset._openedAt = String(Date.now());
@@ -2204,6 +2224,10 @@ function closeCart() {
   sidebar.classList.remove("active");
   const overlay = document.getElementById("cart-overlay");
   if (overlay) overlay.classList.remove("active");
+
+  // Restaurar scroll del body
+  document.body.style.overflow = "";
+
   // ensure listeners are removed when closed programmatically
   detachCartCloseListeners();
 }
@@ -3793,50 +3817,94 @@ async function buyNowFromModal() {
 }
 
 function sendWhatsAppOrder(customer) {
+  console.log("=== INICIO sendWhatsAppOrder ===");
+  console.log("Customer recibido:", customer);
+  console.log("Cart length:", cart.length);
+
   if (cart.length === 0) {
+    console.log("Error: carrito vacío");
     showCenterAlert("El carrito está vacío", "warning");
     return;
   }
 
-  const orderId = "FM-" + Date.now().toString().slice(-6);
-  let message = `🛍️ NUEVO PEDIDO - ${orderId}\n\n`;
+  try {
+    const orderId = "FM-" + Date.now().toString().slice(-6);
+    console.log("Order ID generado:", orderId);
 
-  message += `👤 CLIENTE:\n`;
-  message += `Nombre: ${customer.name}\n`;
-  message += `Ciudad: ${customer.city}\n\n`;
+    let message = `🛍️ NUEVO PEDIDO - ${orderId}\n\n`;
 
-  message += `📦 PRODUCTOS:\n`;
+    message += `👤 CLIENTE:\n`;
+    message += `Nombre: ${customer.name}\n`;
+    message += `Ciudad: ${customer.city}\n\n`;
 
-  let total = 0;
-  cart.forEach((item, index) => {
-    message += `${index + 1}. ${item.name || "Producto"}\n`;
-    message += `   Código: ${item.code || "N/A"}\n`;
-    message += `   Color: ${item.colorName || item.color || "Original"}\n`;
-    message += `   Talla: ${item.size}\n`;
-    message += `   Cantidad: ${item.quantity}\n`;
-    message += `   Precio: RD$${item.price.toFixed(2)} c/u\n`;
-    message += `   Subtotal: RD$${item.total.toFixed(2)}\n\n`;
-    total += item.total;
-  });
+    message += `📦 PRODUCTOS:\n`;
 
-  // Agregar nota si existe
-  const noteTextarea = document.getElementById("note");
-  if (noteTextarea && noteTextarea.value.trim()) {
-    message += `📝 NOTA ESPECIAL:\n${noteTextarea.value.trim()}\n\n`;
+    let total = 0;
+    cart.forEach((item, index) => {
+      console.log(`Procesando item ${index + 1}:`, item);
+      message += `${index + 1}. ${item.name || "Producto"}\n`;
+      message += `   Código: ${item.code || "N/A"}\n`;
+      message += `   Color: ${item.colorDisplay || item.color || "Original"}\n`;
+      message += `   Talla: ${item.size}\n`;
+      message += `   Cantidad: ${item.qty || item.quantity || 1}\n`;
+
+      // Usar la misma función calculatePrice que usa el carrito
+      const quantity = item.qty || item.quantity || 1;
+      const finalPrice = calculatePrice(
+        quantity,
+        item.basePrice,
+        item.size,
+        item.category
+      );
+      const itemTotal = finalPrice * quantity;
+
+      message += `   Precio: RD$${finalPrice.toFixed(2)} c/u\n`;
+      message += `   Subtotal: RD$${itemTotal.toFixed(2)}\n\n`;
+      total += itemTotal;
+    });
+
+    console.log("Total calculado:", total);
+
+    // Agregar nota si existe
+    const noteTextarea = document.getElementById("note");
+    if (noteTextarea && noteTextarea.value.trim()) {
+      message += `📝 NOTA ESPECIAL:\n${noteTextarea.value.trim()}\n\n`;
+      console.log("Nota agregada:", noteTextarea.value.trim());
+    }
+
+    message += `💰 TOTAL: RD$${total.toFixed(2)}\n\n`;
+    message += `📞 ¡Gracias por tu pedido!\n`;
+    message += `Fabricamayorista.com`;
+
+    console.log("Mensaje completo generado, longitud:", message.length);
+
+    const whatsappUrl = `https://wa.me/18093027761?text=${encodeURIComponent(
+      message
+    )}`;
+
+    console.log(
+      "URL de WhatsApp generada:",
+      whatsappUrl.substring(0, 100) + "..."
+    );
+    console.log("Abriendo WhatsApp...");
+
+    // Abrir WhatsApp
+    window.open(whatsappUrl, "_blank");
+
+    console.log("WhatsApp abierto, limpiando carrito...");
+
+    // Limpiar carrito después de enviar
+    cart = [];
+    saveCart();
+    renderCart();
+
+    console.log("Carrito limpiado");
+    console.log("=== FIN sendWhatsAppOrder EXITOSO ===");
+  } catch (error) {
+    console.error("Error en sendWhatsAppOrder:", error);
+    console.error("Stack trace:", error.stack);
+    throw error; // Re-lanzar para que se capture en el try-catch principal
   }
-
-  message += `💰 TOTAL: RD$${total.toFixed(2)}\n\n`;
-  message += `📞 ¡Gracias por tu pedido!\n`;
-  message += `Fabricamayorista.com`;
-
-  const whatsappUrl = `https://wa.me/18093027761?text=${encodeURIComponent(
-    message
-  )}`;
-
-  // Limpiar carrito después de enviar
-  cart = [];
-  saveCart();
-  renderCart();
 
   // Abrir WhatsApp
   window.open(whatsappUrl, "_blank");
@@ -3930,7 +3998,10 @@ function addToCartFromModal() {
           name: displayName,
           code: currentProduct.code,
           category: currentProduct.category || null,
-          basePrice: currentProduct.price,
+          basePrice:
+            typeof currentProduct.price === "object"
+              ? currentProduct.price.retail
+              : currentProduct.price,
           colorKey: perColorKey,
           colorDisplay: perColorDisplay,
           colorHex: String(perColorKey).startsWith("#") ? perColorKey : null,
@@ -3964,7 +4035,10 @@ function addToCartFromModal() {
         name: displayName,
         code: currentProduct.code,
         category: currentProduct.category || null,
-        basePrice: currentProduct.price,
+        basePrice:
+          typeof currentProduct.price === "object"
+            ? currentProduct.price.retail
+            : currentProduct.price,
         colorKey,
         colorDisplay,
         colorHex: selectedColorHex,
@@ -4447,14 +4521,28 @@ document.addEventListener("DOMContentLoaded", () => {
 function collectCustomerInfo() {
   return new Promise((resolve) => {
     try {
+      console.log("=== INICIO collectCustomerInfo ===");
       ensureSharedUI();
+      console.log("ensureSharedUI llamado");
+
       const modal = document.getElementById("customer-name-modal");
       const nameInput = document.getElementById("customer-name-input");
       const cityInput = document.getElementById("customer-city-input");
       const btnOk = document.getElementById("customer-confirm");
       const btnCancel = document.getElementById("customer-cancel");
       const btnClose = document.getElementById("customer-name-close");
+
+      console.log("Elementos encontrados:", {
+        modal: !!modal,
+        nameInput: !!nameInput,
+        cityInput: !!cityInput,
+        btnOk: !!btnOk,
+        btnCancel: !!btnCancel,
+        btnClose: !!btnClose,
+      });
+
       if (!modal || !nameInput || !btnOk) {
+        console.error("Faltan elementos críticos del modal del cliente");
         resolve({ name: "", city: "" });
         return;
       }
@@ -4482,15 +4570,22 @@ function collectCustomerInfo() {
       }
 
       function onOk() {
+        console.log("=== onOk del modal del cliente ===");
         const name = (nameInput.value || "").trim();
         const city = (cityInput.value || "").trim();
+        console.log("Datos obtenidos:", { name, city });
+
         // Guardar para futuras compras
         try {
           localStorage.setItem(
             "fm_customer_v1",
             JSON.stringify({ name, city })
           );
-        } catch (e) {}
+          console.log("Datos guardados en localStorage");
+        } catch (e) {
+          console.error("Error guardando en localStorage:", e);
+        }
+        console.log("Llamando done() con resultado:", { name, city });
         done({ name, city });
       }
       function onCancel() {

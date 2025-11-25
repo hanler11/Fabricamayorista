@@ -359,9 +359,39 @@
       </div>
     </div>
 
-    <!-- Blusas specific script -->
-    <script src="zoom-functions.js"></script>
-    <script src="blusas-app.js"></script>
+    <!-- Script común -->
+    <script src="app.js"></script>
+    <script>
+      // Script específico para cargar solo productos de blusas
+      document.addEventListener("DOMContentLoaded", function () {
+        const grid = document.getElementById("products-grid");
+
+        // Esperar a que products esté disponible
+        const productsArray = window.products || [];
+
+        // Filtrar productos de blusas (049-064)
+        const blusasProducts = productsArray.filter((product) => {
+          const productId = product.id;
+          const num = parseInt(productId, 10);
+          return !isNaN(num) && num >= 49 && num <= 64;
+        });
+
+        // Limpiar el grid
+        grid.innerHTML = "";
+
+        // Renderizar productos de blusas
+        blusasProducts.forEach((product) => {
+          const productElement = createProductCard(product);
+          grid.appendChild(productElement);
+        });
+
+        // Si no hay productos, mostrar mensaje
+        if (blusasProducts.length === 0) {
+          grid.innerHTML =
+            '<div class="empty-state">Aún no hay productos publicados en esta categoría.</div>';
+        }
+      });
+    </script>
     <script>
       (function () {
         const toggle = document.getElementById("nav-toggle");

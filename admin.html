@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administración | Fábrica Mayorista</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      color: #222;
+    }
+    main {
+      max-width: 430px;
+      margin: 70px auto;
+      padding: 28px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px #0001;
+    }
+    h1 { text-align: center; font-size: 25px; }
+    p { text-align: center; color: #666; }
+    input, button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 14px;
+      border-radius: 7px;
+      font-size: 15px;
+    }
+    input { border: 1px solid #ccc; }
+    button {
+      border: 0;
+      background: #222;
+      color: white;
+      cursor: pointer;
+    }
+    #message { font-size: 14px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Fábrica Mayorista</h1>
+    <p>Panel privado de administración</p>
+
+    <input id="email" type="email" placeholder="Correo electrónico">
+    <input id="password" type="password" placeholder="Contraseña">
+    <button id="login">Iniciar sesión</button>
+    <div id="message"></div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://apjigicstooelheceddn.supabase.co/rest/v1/";
+    const SUPABASE_KEY = "sb_publishable_M2-wbBtr8UElLz1qIpAFYQ_yFRjSwYM";
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    document.getElementById("login").addEventListener("click", async () => {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("message");
+
+      message.textContent = "Verificando acceso...";
+
+      const { data, error } = await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        message.textContent = "Error: " + error.message;
+        return;
+      }
+
+      const { data: admin, error: adminError } = await db
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", data.user.id)
+        .maybeSingle();
+
+      if (adminError || !admin) {
+        await db.auth.signOut();
+        message.textContent = "Tu cuenta todavía no tiene permisos de administrador.";
+        return;
+      }
+
+      message.textContent = "Acceso autorizado.";
+    });
+  </script>
+</body>
+</html>

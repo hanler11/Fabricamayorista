@@ -1,106 +1,329 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Administración | Fábrica Mayorista</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f4f4f4;
-      color: #222;
-    }
-    main {
-      max-width: 430px;
-      margin: 70px auto;
-      padding: 28px;
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px #0001;
-    }
-    h1 { text-align: center; font-size: 25px; }
-    p { text-align: center; color: #666; }
-    input, button {
-      width: 100%;
-      padding: 13px;
-      margin-top: 14px;
-      border-radius: 7px;
-      font-size: 15px;
-    }
-    input { border: 1px solid #ccc; }
-    button {
-      border: 0;
-      background: #222;
-      color: white;
-      cursor: pointer;
-    }
-    #message { font-size: 14px; margin-top: 18px; }
-
-    .logo {
-  display: block;
-  width: 190px;
-  max-height: 110px;
-  object-fit: contain;
-  margin: 0 auto 20px;
-}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administración | Fábrica Mayorista</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#222;--muted:#6b7280;--paper:#f4f4f4;--white:#fff;--line:#e7e7e7;--soft:#f8f8f8;--accent:#222;--accent-soft:#ededed;--danger:#b42318;--success:#16794b;--radius:14px}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-card{width:min(100%,430px);background:#fff;border-radius:18px;padding:34px;box-shadow:0 12px 40px #00000012;text-align:center}
+.logo{display:block;width:190px;max-height:110px;object-fit:contain;margin:0 auto 18px}
+.login-card p{color:var(--muted);margin:0 0 18px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.field label{font-size:13px;font-weight:700;color:#444}
+input,select,textarea{width:100%;border:1px solid #d8d8d8;border-radius:9px;padding:11px 12px;background:#fff;color:#222;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #2222;border-color:#777}
+textarea{min-height:82px;resize:vertical}
+.btn{border:0;border-radius:9px;padding:11px 15px;font-weight:700;background:var(--ink);color:#fff}
+.btn:hover{opacity:.9}.btn-light{background:#eee;color:#222}.btn-danger{background:#fff0ef;color:var(--danger);border:1px solid #ffd3cf}.btn-small{padding:8px 11px;font-size:12px}
+.wide{width:100%}
+#loginMessage,.notice{font-size:13px;margin-top:12px;color:var(--muted);min-height:18px}
+.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+.sidebar{background:#222;color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:26px}
+.side-brand{padding:4px 10px 18px;border-bottom:1px solid #ffffff22}
+.side-brand img{width:150px;max-height:75px;object-fit:contain;object-position:left center;filter:none}
+.side-brand small{display:block;color:#c9c9c9;margin-top:9px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.side-nav{display:grid;gap:8px}
+.side-nav button{border:0;background:transparent;color:#ddd;text-align:left;padding:12px;border-radius:9px;font-weight:600}
+.side-nav button.active,.side-nav button:hover{background:#ffffff18;color:#fff}
+.side-bottom{margin-top:auto}.side-bottom button{width:100%}
+.main{padding:28px;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:25px}
+.topbar h1{font-size:25px;margin:0 0 5px}.topbar p{margin:0;color:var(--muted);font-size:13px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.stat span{display:block;color:var(--muted);font-size:12px;font-weight:600}.stat strong{display:block;font-size:27px;margin-top:8px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.panel-head h2{font-size:17px;margin:0}.panel-head p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px}.toolbar input{max-width:360px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #eee;font-size:13px;vertical-align:middle}th{color:#777;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.product-cell{display:flex;align-items:center;gap:10px;min-width:190px}.thumb{width:48px;height:48px;object-fit:cover;border-radius:8px;background:#eee}.product-cell strong{display:block}.product-cell small{color:var(--muted)}
+.status{display:inline-block;border-radius:99px;padding:5px 9px;font-size:11px;font-weight:700}.status.on{background:#e7f6ed;color:#16794b}.status.off{background:#f1f1f1;color:#666}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.span-2{grid-column:1/-1}
+.form-actions{display:flex;gap:9px;justify-content:flex-end;padding-top:8px}
+.image-preview{display:flex;align-items:center;gap:12px;margin-top:8px}.image-preview img{width:74px;height:74px;object-fit:cover;border-radius:9px;background:#eee}.hint{font-size:11px;color:var(--muted);line-height:1.5}
+.checkline{display:flex;align-items:center;gap:8px;margin:8px 0 14px;font-size:13px}.checkline input{width:auto}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.toast{position:fixed;right:20px;bottom:20px;background:#222;color:white;padding:13px 17px;border-radius:10px;box-shadow:0 8px 30px #0002;z-index:10;max-width:min(90vw,420px);font-size:13px}
+@media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{padding:12px 16px;gap:10px}.side-brand{display:flex;align-items:center;justify-content:space-between;padding:0 0 10px}.side-brand img{width:120px}.side-brand small{margin:0}.side-nav{display:flex;overflow:auto}.side-nav button{white-space:nowrap}.side-bottom{display:none}.main{padding:18px}.cards{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.topbar{align-items:flex-start;flex-direction:column}.cards{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.span-2{grid-column:auto}.panel{padding:15px}.login-card{padding:25px}}
+</style>
 </head>
 <body>
-  <main>
-    <img src="./Images/logo/logo.png"
-     alt="Fábrica Mayorista"
-     class="logo">
+<section id="loginView" class="login-wrap">
+  <div class="login-card">
+    <img src="./Images/logo/logo.png" alt="Fábrica Mayorista" class="logo">
     <p>Panel privado de administración</p>
+    <form id="loginForm">
+      <div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" required placeholder="correo@ejemplo.com"></div>
+      <div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña"></div>
+      <button class="btn wide" id="loginBtn" type="submit">Iniciar sesión</button>
+    </form>
+    <div id="loginMessage" role="status"></div>
+  </div>
+</section>
 
-    <input id="email" type="email" placeholder="Correo electrónico">
-    <input id="password" type="password" placeholder="Contraseña">
-    <button id="login">Iniciar sesión</button>
-    <div id="message"></div>
+<div id="adminApp" class="app hidden">
+  <aside class="sidebar">
+    <div class="side-brand"><img src="./Images/logo/logo.png" alt="Fábrica Mayorista"><small>Administración</small></div>
+    <nav class="side-nav">
+      <button class="active" data-view="dashboard">▦ &nbsp; Resumen</button>
+      <button data-view="products">▤ &nbsp; Productos</button>
+      <button data-view="editor">＋ &nbsp; Agregar producto</button>
+    </nav>
+    <div class="side-bottom"><button class="btn btn-light" id="logoutBtn">Cerrar sesión</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><h1 id="pageTitle">Resumen</h1><p>Gestiona el catálogo de Fábrica Mayorista.</p></div>
+      <div class="top-actions"><button class="btn btn-light" id="refreshBtn">Actualizar</button><button class="btn" id="newProductBtn">＋ Nuevo producto</button></div>
+    </header>
+
+    <section id="dashboardView">
+      <div class="cards">
+        <div class="stat"><span>Total de productos visibles</span><strong id="statTotal">—</strong></div>
+        <div class="stat"><span>Productos activos</span><strong id="statActive">—</strong></div>
+        <div class="stat"><span>Productos destacados</span><strong id="statFeatured">—</strong></div>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h2>Actividad del catálogo</h2><p>Productos registrados en Supabase.</p></div><button class="btn btn-small" id="dashboardProductsBtn">Ver productos</button></div><div id="recentProducts" class="empty">Cargando productos…</div></div>
+    </section>
+
+    <section id="productsView" class="hidden">
+      <div class="panel">
+        <div class="panel-head"><div><h2>Catálogo</h2><p>Busca, edita, activa o desactiva productos.</p></div></div>
+        <div class="toolbar"><input id="productSearch" type="search" placeholder="Buscar por nombre, código o categoría"><select id="statusFilter" style="max-width:170px"><option value="all">Todos</option><option value="active">Activos</option><option value="inactive">Inactivos</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>Producto</th><th>Categoría</th><th>Precio unidad</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="productsBody"><tr><td colspan="5">Cargando…</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="editorView" class="hidden">
+      <div class="panel">
+        <div class="panel-head"><div><h2 id="formTitle">Agregar producto</h2><p>Completa los datos del producto. Los campos marcados son obligatorios.</p></div><button class="btn btn-light btn-small" id="cancelEditBtn">Volver</button></div>
+        <form id="productForm">
+          <input type="hidden" id="productId">
+          <div class="form-grid">
+            <div class="field"><label for="name">Nombre *</label><input id="name" required maxlength="160" placeholder="Ej. Blusa manga corta"></div>
+            <div class="field"><label for="code">Código</label><input id="code" maxlength="80" placeholder="Ej. FM-001"></div>
+            <div class="field"><label for="category">Categoría *</label><input id="category" required list="categoryOptions" placeholder="Ej. Blusas"><datalist id="categoryOptions"><option value="Blusas"><option value="Crop Tops"><option value="Bodies"><option value="Vestidos"><option value="Danza"><option value="Otros"></datalist></div>
+            <div class="field"><label for="description">Descripción</label><input id="description" maxlength="500" placeholder="Descripción breve"></div>
+            <div class="field"><label for="retailPrice">Precio individual (RD$) *</label><input id="retailPrice" type="number" min="0" step="0.01" required value="0"></div>
+            <div class="field"><label for="wholesalePrice">Precio mayorista (RD$)</label><input id="wholesalePrice" type="number" min="0" step="0.01" value="0"></div>
+            <div class="field"><label for="dozenPrice">Precio por docena (RD$)</label><input id="dozenPrice" type="number" min="0" step="0.01" value="0"></div>
+            <div class="field"><label for="wholesaleMin">Mínimo mayorista</label><input id="wholesaleMin" type="number" min="1" step="1" value="3"></div>
+            <div class="field"><label for="dozenMin">Mínimo por docena</label><input id="dozenMin" type="number" min="1" step="1" value="12"></div>
+            <div class="field"><label for="sizes">Tallas disponibles</label><input id="sizes" placeholder="XS, S, M, L, XL, 2XL, 3XL"><span class="hint">Separa las tallas con comas. Puedes escribir tallas personalizadas.</span></div>
+            <div class="field"><label for="surchargeSizes">Tallas con recargo</label><input id="surchargeSizes" value="XL, 2XL, 3XL"><span class="hint">Separa con comas. El recargo se define abajo.</span></div>
+            <div class="field"><label for="sizeSurcharge">Recargo por talla (RD$)</label><input id="sizeSurcharge" type="number" min="0" step="0.01" value="50"></div>
+            <div class="field"><label for="colors">Colores disponibles</label><input id="colors" placeholder="Negro, Blanco, Azul, Rojo"><span class="hint">Separa los colores con comas.</span></div>
+            <div class="field span-2"><label for="alternatePrices">Precios alternativos por categoría (JSON opcional)</label><textarea id="alternatePrices" placeholder='Ejemplo: {"conjuntos":{"retail":500,"wholesale":450,"dozen":400}}'></textarea><span class="hint">Déjalo vacío si el producto no necesita precios alternativos.</span></div>
+            <div class="field span-2"><label for="photos">Fotografías del producto</label><input id="photos" type="file" accept="image/*" multiple><span class="hint">Se guardarán en el bucket público product-images. La primera será la imagen principal.</span><div id="photoPreview" class="image-preview"></div></div>
+          </div>
+          <label class="checkline"><input id="wholesaleEnabled" type="checkbox" checked> Habilitar precio mayorista</label>
+          <label class="checkline"><input id="active" type="checkbox" checked> Producto activo (visible en la tienda cuando se conecte el catálogo)</label>
+          <label class="checkline"><input id="featured" type="checkbox"> Destacar producto</label>
+          <div class="form-actions"><button type="button" class="btn btn-light" id="resetFormBtn">Limpiar</button><button type="submit" class="btn" id="saveProductBtn">Guardar producto</button></div>
+          <div id="formMessage" class="notice" role="status"></div>
+        </form>
+      </div>
+    </section>
   </main>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
 
-  <script>
-    const SUPABASE_URL = "https://apjigicstooelheceddn.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_M2-wbBtr8UElLz1qIpAFYQ_yFRjSwYM";
+<script>
+(() => {
+  "use strict";
+  const SUPABASE_URL = "https://apjigicstooelheceddn.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_M2-wbBtr8UElLz1qIpAFYQ_yFRjSwYM";
+  const BUCKET = "product-images";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const $ = (id) => document.getElementById(id);
+  let products = [];
+  let currentImages = {};
+  let toastTimer;
 
-    const db = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+  function notify(message, error=false) {
+    const el=$("toast"); el.textContent=message; el.style.background=error?"#9f231b":"#222";
+    el.classList.remove("hidden"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.add("hidden"),4200);
+  }
+  function showView(view) {
+    ["dashboard","products","editor"].forEach(v => $(v+"View").classList.toggle("hidden",v!==view));
+    document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+    $("pageTitle").textContent=({dashboard:"Resumen",products:"Productos",editor:$("productId").value?"Editar producto":"Agregar producto"})[view];
+  }
+  function money(v){return "RD$"+Number(v||0).toLocaleString("es-DO",{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function safeText(v){return String(v??"");}
+  function splitList(v){return v.split(",").map(x=>x.trim()).filter(Boolean);}
+  function parseJsonObject(v){if(!v.trim())return {};const x=JSON.parse(v);if(!x||Array.isArray(x)||typeof x!=="object")throw new Error("Los precios alternativos deben ser un objeto JSON.");return x;}
 
-    document.getElementById("login").addEventListener("click", async () => {
-      const email = document.getElementById("email").value;
-      const password = document.getElementById("password").value;
-      const message = document.getElementById("message");
-
-      message.textContent = "Verificando acceso...";
-
-      const { data, error } = await db.auth.signInWithPassword({
-        email,
-        password
-      });
-
-      if (error) {
-        message.textContent = "Error: " + error.message;
-        return;
-      }
-
-      const { data: admin, error: adminError } = await db
-        .from("admin_users")
-        .select("user_id")
-        .eq("user_id", data.user.id)
-        .maybeSingle();
-
-      if (adminError || !admin) {
-        await db.auth.signOut();
-        message.textContent = "Tu cuenta todavía no tiene permisos de administrador.";
-        return;
-      }
-
-      message.textContent = "Acceso autorizado.";
+  async function verifyAdmin(userId) {
+    const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",userId).maybeSingle();
+    if(error) throw error;
+    if(!data) throw new Error("Esta cuenta no tiene permisos de administrador.");
+  }
+  async function loadProducts() {
+    const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+    if(error) throw error;
+    products=data||[];
+    renderStats(); renderProductsTable(); renderRecent();
+  }
+  function renderStats(){
+    $("statTotal").textContent=products.length;
+    $("statActive").textContent=products.filter(p=>p.active).length;
+    $("statFeatured").textContent=products.filter(p=>p.featured).length;
+  }
+  function imageFor(p){return p.images?.default || Object.values(p.images||{}).find(Boolean) || "";}
+  function renderRecent(){
+    const target=$("recentProducts");
+    if(!products.length){target.className="empty";target.textContent="Todavía no hay productos registrados.";return;}
+    target.className="table-wrap";
+    const table=document.createElement("table");
+    table.innerHTML="<thead><tr><th>Producto</th><th>Precio</th><th>Estado</th></tr></thead>";
+    const body=document.createElement("tbody");
+    products.slice(0,5).forEach(p=>{
+      const tr=document.createElement("tr");
+      const td1=document.createElement("td");td1.textContent=(p.name||"")+" · "+(p.code||"Sin código");
+      const td2=document.createElement("td");td2.textContent=money(p.retail_price);
+      const td3=document.createElement("td");td3.textContent=p.active?"Activo":"Inactivo";
+      tr.append(td1,td2,td3);body.appendChild(tr);
     });
-  </script>
+    table.appendChild(body);target.replaceChildren(table);
+  }
+  function renderProductsTable(){
+    const body=$("productsBody");body.replaceChildren();
+    const q=$("productSearch").value.trim().toLowerCase(),filter=$("statusFilter").value;
+    const filtered=products.filter(p=>{
+      const hay=[p.name,p.code,p.category].join(" ").toLowerCase();
+      return hay.includes(q)&&(filter==="all"||(filter==="active"?p.active:!p.active));
+    });
+    if(!filtered.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="empty";td.textContent="No hay productos que coincidan.";tr.appendChild(td);body.appendChild(tr);return;}
+    filtered.forEach(p=>{
+      const tr=document.createElement("tr");
+      const tdProduct=document.createElement("td"),wrap=document.createElement("div");wrap.className="product-cell";
+      const img=document.createElement("img");img.className="thumb";img.alt="";img.src=imageFor(p)||"";
+      const details=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
+      strong.textContent=p.name;small.textContent=p.code||"Sin código";details.append(strong,small);wrap.append(img,details);tdProduct.appendChild(wrap);
+      const tdCat=document.createElement("td");tdCat.textContent=p.category||"—";
+      const tdPrice=document.createElement("td");tdPrice.textContent=money(p.retail_price);
+      const tdStatus=document.createElement("td"),badge=document.createElement("span");badge.className="status "+(p.active?"on":"off");badge.textContent=p.active?"Activo":"Inactivo";tdStatus.appendChild(badge);
+      const tdActions=document.createElement("td"),actions=document.createElement("div");actions.className="row-actions";
+      const edit=document.createElement("button");edit.className="btn btn-small";edit.textContent="Editar";edit.addEventListener("click",()=>editProduct(p.id));
+      const toggle=document.createElement("button");toggle.className="btn btn-light btn-small";toggle.textContent=p.active?"Desactivar":"Activar";toggle.addEventListener("click",()=>toggleProduct(p));
+      const del=document.createElement("button");del.className="btn btn-danger btn-small";del.textContent="Eliminar";del.addEventListener("click",()=>deleteProduct(p));
+      actions.append(edit,toggle,del);tdActions.appendChild(actions);tr.append(tdProduct,tdCat,tdPrice,tdStatus,tdActions);body.appendChild(tr);
+    });
+  }
+  function resetForm(){
+    $("productForm").reset();$("productId").value="";$("formTitle").textContent="Agregar producto";
+    $("wholesaleMin").value=3;$("dozenMin").value=12;$("sizeSurcharge").value=50;
+    $("surchargeSizes").value="XL, 2XL, 3XL";$("active").checked=true;$("wholesaleEnabled").checked=true;
+    currentImages={};$("photoPreview").replaceChildren();$("formMessage").textContent="";$("saveProductBtn").textContent="Guardar producto";
+  }
+  function editProduct(id){
+    const p=products.find(x=>x.id===id);if(!p)return;
+    resetForm();$("productId").value=p.id;$("formTitle").textContent="Editar producto";
+    $("name").value=p.name||"";$("code").value=p.code||"";$("category").value=p.category||"";
+    $("description").value=p.description||"";$("retailPrice").value=p.retail_price??0;
+    $("wholesalePrice").value=p.wholesale_price??0;$("dozenPrice").value=p.dozen_price??0;
+    $("wholesaleMin").value=p.wholesale_min??3;$("dozenMin").value=p.dozen_min??12;
+    $("sizes").value=(p.sizes||[]).join(", ");$("surchargeSizes").value=(p.surcharge_sizes||["XL","2XL","3XL"]).join(", ");
+    $("sizeSurcharge").value=p.size_surcharge??50;
+    $("colors").value=(Array.isArray(p.colors)?p.colors:[]).map(c=>typeof c==="string"?c:(c.name||c.label||"")).filter(Boolean).join(", ");
+    $("alternatePrices").value=JSON.stringify(p.alternate_prices||{},null,2);
+    $("wholesaleEnabled").checked=!!p.wholesale_enabled;$("active").checked=!!p.active;$("featured").checked=!!p.featured;
+    currentImages=p.images||{};
+    const url=imageFor(p);if(url){const img=document.createElement("img");img.src=url;img.alt="Imagen actual";const span=document.createElement("span");span.className="hint";span.textContent="Imagen actual. Si no seleccionas otra, se conservará."; $("photoPreview").replaceChildren(img,span);}
+    showView("editor");
+  }
+  async function uploadPhotos(files,existing){
+    const images={...(existing||{})};
+    for(let i=0;i<files.length;i++){
+      const file=files[i];if(!file.type.startsWith("image/"))throw new Error("Selecciona solamente archivos de imagen.");
+      const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+      const path=`${crypto.randomUUID()}.${ext}`;
+      const {error}=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+      if(error)throw error;
+      const {data}=db.storage.from(BUCKET).getPublicUrl(path);
+      if(i===0||!images.default)images.default=data.publicUrl;
+      else images[`photo_${Date.now()}_${i}`]=data.publicUrl;
+    }
+    return images;
+  }
+  async function saveProduct(event){
+    event.preventDefault();
+    const button=$("saveProductBtn");button.disabled=true;button.textContent="Guardando…";$("formMessage").textContent="";
+    try{
+      const alternate=parseJsonObject($("alternatePrices").value);
+      const files=[...$("photos").files];
+      const images=files.length?await uploadPhotos(files,currentImages):currentImages;
+      const payload={
+        name:$("name").value.trim(),code:$("code").value.trim()||null,category:$("category").value.trim(),
+        description:$("description").value.trim(),retail_price:Number($("retailPrice").value||0),
+        wholesale_price:Number($("wholesalePrice").value||0),dozen_price:Number($("dozenPrice").value||0),
+        wholesale_min:Number($("wholesaleMin").value||3),dozen_min:Number($("dozenMin").value||12),
+        wholesale_enabled:$("wholesaleEnabled").checked,size_surcharge:Number($("sizeSurcharge").value||0),
+        surcharge_sizes:splitList($("surchargeSizes").value),sizes:splitList($("sizes").value),
+        colors:splitList($("colors").value),alternate_prices:alternate,images,
+        active:$("active").checked,featured:$("featured").checked,updated_at:new Date().toISOString()
+      };
+      if(!payload.name||!payload.category)throw new Error("Nombre y categoría son obligatorios.");
+      const id=$("productId").value;
+      const result=id?await db.from("products").update(payload).eq("id",id).select().single():await db.from("products").insert(payload).select().single();
+      if(result.error)throw result.error;
+      currentImages=images;resetForm();await loadProducts();showView("products");notify(id?"Producto actualizado.":"Producto creado correctamente.");
+    }catch(err){console.error(err);$("formMessage").textContent=err.message||"No se pudo guardar el producto.";notify(err.message||"Error al guardar.",true);}
+    finally{button.disabled=false;button.textContent=$("productId").value?"Guardar cambios":"Guardar producto";}
+  }
+  async function toggleProduct(p){
+    const {error}=await db.from("products").update({active:!p.active,updated_at:new Date().toISOString()}).eq("id",p.id);
+    if(error){notify(error.message,true);return;}await loadProducts();notify(p.active?"Producto desactivado.":"Producto activado.");
+  }
+  async function deleteProduct(p){
+    if(!confirm(`¿Seguro que deseas eliminar "${p.name}"? Esta acción no se puede deshacer.`))return;
+    const {error}=await db.from("products").delete().eq("id",p.id);
+    if(error){notify(error.message,true);return;}await loadProducts();notify("Producto eliminado.");
+  }
+  async function startApp(user){
+    await verifyAdmin(user.id);
+    $("loginView").classList.add("hidden");$("adminApp").classList.remove("hidden");
+    await loadProducts();showView("dashboard");
+  }
+  $("loginForm").addEventListener("submit",async e=>{
+    e.preventDefault();const btn=$("loginBtn");btn.disabled=true;$("loginMessage").textContent="Verificando acceso…";
+    try{
+      const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+      if(error)throw error;await startApp(data.user);
+    }catch(err){await db.auth.signOut();$("loginMessage").textContent=err.message||"No se pudo iniciar sesión.";}
+    finally{btn.disabled=false;}
+  });
+  $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("adminApp").classList.add("hidden");$("loginView").classList.remove("hidden");$("password").value="";});
+  document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+  $("newProductBtn").addEventListener("click",()=>{resetForm();showView("editor");});
+  $("dashboardProductsBtn").addEventListener("click",()=>showView("products"));
+  $("cancelEditBtn").addEventListener("click",()=>showView("products"));
+  $("resetFormBtn").addEventListener("click",resetForm);
+  $("productForm").addEventListener("submit",saveProduct);
+  $("refreshBtn").addEventListener("click",async()=>{try{await loadProducts();notify("Catálogo actualizado.");}catch(e){notify(e.message,true);}});
+  $("productSearch").addEventListener("input",renderProductsTable);
+  $("statusFilter").addEventListener("change",renderProductsTable);
+  $("photos").addEventListener("change",()=>{
+    const f=$("photos").files[0];if(!f)return;const img=document.createElement("img");img.src=URL.createObjectURL(f);img.alt="Vista previa";const span=document.createElement("span");span.className="hint";span.textContent=$("photos").files.length+" imagen(es) seleccionada(s).";$("photoPreview").replaceChildren(img,span);
+  });
+  db.auth.getSession().then(async({data})=>{
+    if(data.session?.user){try{await startApp(data.session.user);}catch(e){await db.auth.signOut();$("loginMessage").textContent=e.message;}}
+  });
+})();
+</script>
 </body>
 </html>
